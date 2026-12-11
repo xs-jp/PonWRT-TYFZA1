@@ -96,9 +96,9 @@ jobs:
           src-git passwall https://github.com/Openwrt-Passwall/openwrt-passwall.git;main
           EOF
           ./sources/openwrt/scripts/feeds update -a
-          ./sources/openwrt/scripts/feeds install -a -p passwall_packages
-          ./sources/openwrt/scripts/feeds install -a -p passwall
-          ./sources/openwrt/scripts/feeds install -a
+          ./sources/openwrt/scripts/feeds install -p passwall_packages sing-box
+          ./sources/openwrt/scripts/feeds install -p passwall luci-app-passwall luci-i18n-passwall-zh-cn || true
+          ./sources/openwrt/scripts/feeds install luci-i18n-base-zh-cn || true
           sh port/scripts/sync-overlay.sh sources/openwrt
       - name: Verify sysupgrade board identities
         run: python3 scripts/test_sysupgrade_board.py
