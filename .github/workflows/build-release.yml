@@ -95,9 +95,11 @@ jobs:
           src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main
           src-git passwall https://github.com/Openwrt-Passwall/openwrt-passwall.git;main
           EOF
-          ./sources/openwrt/scripts/feeds update passwall_packages passwall
+          ./sources/openwrt/scripts/feeds update -a
           ./sources/openwrt/scripts/feeds install -a -p passwall_packages
           ./sources/openwrt/scripts/feeds install -a -p passwall
+          ./sources/openwrt/scripts/feeds install -a
+          sh port/scripts/sync-overlay.sh sources/openwrt
       - name: Verify sysupgrade board identities
         run: python3 scripts/test_sysupgrade_board.py
       - name: Prepare OMCI compiler
