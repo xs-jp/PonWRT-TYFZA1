@@ -72,9 +72,20 @@ with tempfile.TemporaryDirectory(prefix='tyfza1-apk-config-') as directory:
     subprocess.run(['sh', str(sync), str(tree)], env={**env, 'TYFZA1_CONFIG': str(custom),
                     'TYFZA1_APK_REPOSITORY': 'https://packages.example/build-003'},
                    check=True, capture_output=True)
-    assert 'CONFIG_PACKAGE_custom=y' in config.read_text()
-    assert 'CONFIG_VERSION_REPO="https://downloads.openwrt.org/snapshots"' in config.read_text()
+    text = config.read_text()
+    assert 'CONFIG_PACKAGE_custom=y' in text
+    # Fragments layer over the board defaults; they must not drop the firmware packages.
+    assert 'CONFIG_PACKAGE_keep=y' in text
+    assert 'CONFIG_VERSION_REPO="https://downloads.openwrt.org/snapshots"' in text
     assert 'https://stale.example' in custom.read_text()
+
+    board = work / 'board.config'
+    board.write_text('CONFIG_TARGET_rtl9617c=y\nCONFIG_PACKAGE_board=y\n')
+    subprocess.run(['sh', str(sync), str(tree)], env={**env, 'TYFZA1_CONFIG': str(board)},
+                   check=True, capture_output=True)
+    text = config.read_text()
+    assert 'CONFIG_PACKAGE_board=y' in text
+    assert 'CONFIG_PACKAGE_keep=y' not in text
 
     # Execute the production make macro; release/custom URLs cannot add a feed.
     feeds = work / 'distfeeds.list'

@@ -56,7 +56,13 @@ if [ -d "$TREE/feeds/luci/modules/luci-mod-status" ]; then
     sh "$PORT/scripts/apply-luci-patches.sh" "$TREE"
 fi
 if [ -n "${TYFZA1_CONFIG:-}" ]; then
-    cp "$TYFZA1_CONFIG" "$TREE/.config"
+    # A config fragment layers over the board defaults; a full config replaces them.
+    if grep -q '^CONFIG_TARGET_[A-Za-z0-9_]*=y' "$TYFZA1_CONFIG"; then
+        cp "$TYFZA1_CONFIG" "$TREE/.config"
+    else
+        cp "$PORT/configs/tyfza1-boot.config" "$TREE/.config"
+        cat "$TYFZA1_CONFIG" >> "$TREE/.config"
+    fi
 elif [ ! -s "$TREE/.config" ]; then
     cp "$PORT/configs/tyfza1-boot.config" "$TREE/.config"
 fi
