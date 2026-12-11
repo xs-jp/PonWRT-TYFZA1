@@ -91,7 +91,9 @@ jobs:
         run: sh port/scripts/prepare.sh sources/openwrt
       - name: Add PassWall feeds
         run: |
-          cat << 'EOF' >> sources/openwrt/feeds.conf.default
+          # Use the pinned feed revisions; port/luci-patches only apply to that LuCI tree.
+          cp configs/feeds.conf sources/openwrt/feeds.conf
+          cat << 'EOF' >> sources/openwrt/feeds.conf
           src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main
           src-git passwall https://github.com/Openwrt-Passwall/openwrt-passwall.git;main
           EOF
