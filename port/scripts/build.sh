@@ -66,4 +66,10 @@ else
         --stock "${TYFZA1_STOCK_INPUTS:-$PROJECT/analysis/private/live-files}"
     python3 "$PROJECT/tools/prepare_wifi_runtime.py" "$TREE/files" --openwrt-tree "$TREE"
 fi
-make -j"$JOBS" world
+# OpenWrt sometimes exits the target submake without printing the reason;
+# repeat only the failing target so the real error reaches the CI log.
+if ! make -j"$JOBS" world; then
+    echo "===== verbose target/linux/compile retry ====="
+    make -j1 V=s target/linux/compile 2>&1 | tail -n 400 || true
+    exit 1
+fi
