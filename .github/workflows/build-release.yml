@@ -167,6 +167,7 @@ jobs:
           path: |
             artifacts/release/
             artifacts/build.log
+            sources/openwrt/logs
           retention-days: 14
       - name: Publish release
         if: ${{ !inputs.build_only }}
