@@ -2,7 +2,7 @@
 
 # PonWRT-TYFZA1
 
-**天翼 TYFZA1 光猫的原生 OpenWrt 固件 · v0.9.1-beta**
+**天翼 TYFZA1 光猫的原生 OpenWrt 固件 · v0.9.2p-beta**
 
 PON 光口 · 双频 Wi-Fi 6 · 双 PE 硬件加速 · 单镜像双机型兼容
 
@@ -29,6 +29,9 @@ PON 光口 · 双频 Wi-Fi 6 · 双 PE 硬件加速 · 单镜像双机型兼容
 ---
 
 **PonWRT-TYFZA1** 是面向中国电信天翼 **TYFZA1**（Realtek RTL9617C 四核 Cortex-A55）光猫的原生 OpenWrt 固件，基于 **Linux 6.18.55** 构建。同一份镜像同时支持全千兆版与 2.5G 口版。
+
+
+> **与上游原版的区别**：本版本基于原版 `v0.9.1-beta`，内核、驱动、硬件转发与 Wi-Fi 逻辑均未修改，**并不比原版更高级、更快或更稳定**。唯一的区别是固件里预装了 PassWall（仅 Sing-box 核心）、SmartDNS 与 Geoview 等插件。详细说明见 [更新日志](RELEASE_NOTES.md)。
 
 ## 核心特性
 

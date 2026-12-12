@@ -1,3 +1,28 @@
+## v0.9.2p-beta
+
+> **这不是原版的升级版或增强版。** 内核、驱动、硬件转发与 Wi-Fi 逻辑完全来自原版 `v0.9.1-beta`，未做任何性能或稳定性改动；本版本只是在固件中额外预装了 PassWall 等插件。
+
+### 预装插件
+
+- **PassWall**（`luci-app-passwall` + 中文语言包），核心只用 **Sing-box**。已显式关闭 Xray、Hysteria、NaiveProxy、Shadowsocks-Rust、ShadowsocksR-Libev、Shadow-TLS、Simple-Obfs、Haproxy、V2ray-Plugin、V2ray-Geodata 等其余核心与插件，hysteria2 等协议统一由 Sing-box 处理。
+- **SmartDNS**：PassWall 的 DNS 分流依赖。
+- **Geoview**：PassWall 从 `geoip.dat` / `geosite.dat` 生成分流规则时使用。
+- 插件依赖（`dnsmasq-full`、`ip-full`、`coreutils` 等）会替换原版中的同名实现；即使不使用 PassWall，这些组件也在系统中，但不会改变原有的转发路径。
+- 本地 `tyfza1-apk.tar.gz` 仓库额外收录 passwall 与 passwall_packages 两个 feed，恢复出厂或重装后仍可安装上述插件。
+
+### 构建相关（不改变运行行为）
+
+- 锁定 LuCI 与 packages feed 版本，PassWall 通过附加 feed 引入，原包集合不变。
+- 为当前工具链补充三个构建补丁：attr 补 `basename()` 声明、lucihttp 指定 CMake 最低策略版本、coreutils 跳过 gnulib 测试。只影响能否编译，产物行为不变。
+- 默认固件新增 `kmod-tyfza1-usb-led`（USB 指示灯），并补齐其内核配置项。
+- 修正包元数据扇描时机，确保 `kmod-rtl-ax-ap` 与 `kmod-tyfza1-usb-led` 一定进入镜像；defconfig 后若缺失会立即构建失败。
+- CI 输出 OpenWrt 分目录构建日志并随产物上传，便于定位失败原因。
+
+### 验证情况
+
+- 完整构建与固件打包通过。已解包核对：`rtl_ax_ap.ko`、`cfg80211.ko`、`mac80211.ko`、`ledtrig-tyfza1-usb.ko`、`sing-box`、`geoview`、`smartdns`、`dnsmasq-full` 均在镜像中；`xray`、`hysteria`、`ss-redir` 等可执行文件不在。
+- 硬件相关行为未改动，原版 `v0.9.1-beta` 的转发、PON、Wi-Fi 验证结论继续适用；本版本未做新的实机测试。
+
 ## v0.9.1-beta
 
 - 固件预装 `kmod-dummy`、`ip-full` 和 `dnsmasq-full`，支持创建 dummy 网络接口，并提供完整的 iproute2 和 dnsmasq 功能。
