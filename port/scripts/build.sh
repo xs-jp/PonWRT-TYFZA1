@@ -69,7 +69,7 @@ fi
 # OpenWrt sometimes exits the failing submake without printing the reason;
 # replay the per-package build log, then repeat only the failing target so
 # the real error reaches the CI log.
-if ! make -j"$JOBS" world; then
+if ! make BUILD_LOG=1 -j"$JOBS" world; then
     if [ -d "$TREE/logs" ]; then
         find "$TREE/logs" -name error.txt | while read -r err; do
             echo "===== ${err#"$TREE"/} ====="
