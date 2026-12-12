@@ -25,13 +25,16 @@ cp "$PROJECT/artifacts/pe-radio-production/pe-tx-code.h" \
 sh "$PORT/scripts/sync-overlay.sh" "$TREE"
 sh "$PROJECT/scripts/prepare_luci_feeds.sh" "$TREE"
 cd "$TREE"
+# The workflow scans packages before the target overlay exists, so drop the
+# cached metadata and let defconfig re-scan the board's modules.mk.
+rm -rf tmp/info tmp/.packageinfo tmp/.targetinfo tmp/.config-package.in tmp/.config-target.in
 REGDB_PATCHED=0
 if ! grep -Fq 'regulatory.db.p7s' package/firmware/wireless-regdb/Makefile; then
     patch -p1 --fuzz=0 < "$PORT/host-patches/110-wireless-regdb-signed.patch"
     REGDB_PATCHED=1
 fi
 make defconfig
-for package in luci-app-tyfza1-pon luci-theme-argon luci-i18n-argon-config-zh-cn; do
+for package in luci-app-tyfza1-pon luci-theme-argon luci-i18n-argon-config-zh-cn kmod-rtl-ax-ap kmod-tyfza1-usb-led; do
     grep -qx "CONFIG_PACKAGE_$package=y" .config || {
         echo "Required firmware package missing after defconfig: $package" >&2
         exit 1
