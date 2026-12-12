@@ -9,7 +9,7 @@ trap 'rm -rf "$stage"' EXIT
 repo=$stage/tyfza1-apk
 mkdir "$repo"
 (cd "$out" && sha256sum sysupgrade.bin) > "$repo/firmware.sha256"
-for feed in target base luci packages routing telephony video; do
+for feed in target base luci packages routing telephony video passwall passwall_packages; do
 	case "$feed" in
 		target) src=$tree/bin/targets/rtl9617c/generic/packages ;;
 		*) src=$tree/bin/packages/aarch64_cortex-a55/$feed ;;
