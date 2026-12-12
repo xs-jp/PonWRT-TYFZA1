@@ -1,0 +1,20 @@
+From: TYFZA1 native port
+Subject: [PATCH] lucihttp: let CMake 4 configure the project
+
+CMake 4 dropped compatibility with cmake_minimum_required(VERSION < 3.5)
+and lucihttp 2023.03.15 still asks for 3.0, so configuring aborts with
+"Compatibility with CMake < 3.5 has been removed". Pass the minimum
+policy version so the unchanged project configures again.
+
+diff --git a/contrib/package/lucihttp/Makefile b/contrib/package/lucihttp/Makefile
+index fa0277e..ed06c78 100644
+--- a/contrib/package/lucihttp/Makefile
++++ b/contrib/package/lucihttp/Makefile
+@@ -43,6 +43,7 @@ endef
+ TARGET_CFLAGS += -I$(STAGING_DIR)/usr/include
+ 
+ CMAKE_OPTIONS += \
++	-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+ 	-DLUAPATH=/usr/lib/lua \
+ 	-DBUILD_LUA=$(if $(CONFIG_PACKAGE_liblucihttp-lua),ON,OFF) \
+ 	-DBUILD_UCODE=$(if $(CONFIG_PACKAGE_liblucihttp-ucode),ON,OFF) \

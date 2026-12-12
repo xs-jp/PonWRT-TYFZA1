@@ -1,0 +1,22 @@
+From: TYFZA1 native port
+Subject: [PATCH] coreutils: skip the gnulib test programs
+
+coreutils 9.11 sets SUBDIRS = po . gnulib-tests, so plain "make all"
+also builds the gnulib test helpers. Their pthread-rwlock replacement
+relies on glibc-only PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP and
+does not compile against musl. OpenWrt never installs the tests, so
+restrict SUBDIRS to the installed parts.
+
+diff --git a/utils/coreutils/Makefile b/utils/coreutils/Makefile
+index 3eb759f..485ea9c 100644
+--- a/utils/coreutils/Makefile
++++ b/utils/coreutils/Makefile
+@@ -22,6 +22,8 @@ PKG_CPE_ID:=cpe:/a:gnu:coreutils
+ 
+ PKG_INSTALL:=1
+ PKG_BUILD_PARALLEL:=1
++# coreutils 9.11 builds its gnulib-tests during 'all'; they are never installed.
++MAKE_FLAGS += SUBDIRS='po .'
+ 
+ include $(INCLUDE_DIR)/package.mk
+ 
