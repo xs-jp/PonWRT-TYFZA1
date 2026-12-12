@@ -74,7 +74,10 @@ if ! make BUILD_LOG=1 -j"$JOBS" world; then
         find "$TREE/logs" -name error.txt | while read -r err; do
             echo "===== ${err#"$TREE"/} ====="
             cat "$err"
-            tail -n 80 "$(dirname "$err")"/compile.txt 2>/dev/null || true
+            failed=$(sed -n 's/^[[:space:]]*ERROR: \([^ ]*\) failed to build.*/\1/p' "$err" | head -n 1)
+            if [ -n "$failed" ]; then
+                tail -n 100 "$TREE/logs/$failed/compile.txt" 2>/dev/null || true
+            fi
         done
     fi
     echo "===== verbose target/linux/compile retry ====="

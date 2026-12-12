@@ -1,0 +1,17 @@
+From: TYFZA1 native port
+Subject: [PATCH] attr: declare basename() for musl
+
+tools/attr.c uses basename() but only includes <string.h>, relying on
+glibc's implicit declaration there. musl exposes it in <libgen.h>, so
+GCC 14+ rejects the implicit declaration and the target build fails.
+
+--- a/tools/attr.c
++++ b/tools/attr.c
+@@ -28,6 +28,7 @@
+ #include <errno.h>
+ #include <string.h>
+ #include <locale.h>
++#include <libgen.h>
+ 
+ #include <attr/attributes.h>
+ 
